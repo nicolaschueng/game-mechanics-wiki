@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Game Mechanics Wiki — 游戏玩法原子化知识库</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #252540;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8d9;
+            --text-accent: #64ffda;
+            --border-color: #33334d;
+            --card-bg: #1e1e3f;
+            --hover-color: #2d2d5a;
+            --success-color: #00ff88;
+            --warning-color: #ffaa00;
+            --danger-color: #ff4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr 350px;
+            grid-template-rows: 80px 1fr;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border-color);
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-accent);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-box input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: var(--text-primary);
+            width: 300px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--text-accent);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: var(--text-accent);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            background: var(--hover-color);
+            transform: translateX(4px);
+        }
+
+        .category-item.active {
+            background: var(--text-accent);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--text-accent);
+            color: var(--bg-primary);
+        }
+
+        .filter-btn:hover {
+            background: var(--hover-color);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--text-accent);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.1);
+        }
+
+        .game-card h3 {
+            color: var(--text-accent);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .game-card .category {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .game-card .description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .mechanics-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .mechanic-tag {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--text-accent);
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            overflow-y: auto;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .game-details {
+            display: none;
+        }
+
+        .game-details.active {
+            display: block;
+        }
+
+        .game-details h2 {
+            color: var(--text-accent);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .detail-section p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .combo-tool {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .combo-tool h3 {
+            color: var(--text-accent);
+            margin-bottom: 1rem;
+        }
+
+        .combo-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .combo-input select {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .combo-result {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 100px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 250px 1fr 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+
+            .sidebar, .right-panel {
+                display: none;
+            }
+
+            .sidebar.active, .right-panel.active {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎮 Game Mechanics Wiki — 游戏玩法原子化知识库</h1>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索游戏或机制...">
+                <button class="filter-btn" onclick="toggleSidebar()">📱</button>
+            </div>
+        </header>
+
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <h3>🎯 分类导航</h3>
+            <ul class="category-list" id="categoryList">
+                <li class="category-item active" data-category="all">全部游戏</li>
+                <li class="category-item" data-category="rpg">角色扮演</li>
+                <li class="category-item" data-category="strategy">策略游戏</li>
+                <li class="category-item" data-category="action">动作游戏</li>
+                <li class="category-item" data-category="adventure">冒险游戏</li>
+                <li class="category-item" data-category="simulation">模拟经营</li>
+                <li class="category-item" data-category="sports">体育竞技</li>
+                <li class="category-item" data-category="puzzle">解谜游戏</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem;">🔧 机制筛选</h3>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">全部机制</button>
+                <button class="filter-btn" data-filter="progression">进度系统</button>
+                <button class="filter-btn" data-filter="combat">战斗系统</button>
+                <button class="filter-btn" data-filter="economy">经济系统</button>
+                <button class="filter-btn" data-filter="social">社交互动</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="filters">
+                <button class="filter-btn active" data-sort="name">按名称排序</button>
+                <button class="filter-btn" data-sort="popularity">按热度排序</button>
+                <button class="filter-btn" data-sort="complexity">按复杂度排序</button>
+            </div>
+
+            <div class="game-grid" id="gameGrid">
+                <!-- Game cards will be populated by JavaScript -->
+            </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside class="right-panel">
+            <div class="game-details" id="gameDetails">
+                <!-- Game details will be populated by JavaScript -->
+            </div>
+
+            <div class="combo-tool">
+                <h3>🔄 机制组合工具</h3>
+                <div class="combo-input">
+                    <select id="mechanic1">
+                        <option value="">选择第一个机制</option>
+                    </select>
+                    <select id="mechanic2">
+                        <option value="">选择第二个机制</option>
+                    </select>
+                </div>
+                <button class="filter-btn" onclick="analyzeCombo()">分析组合</button>
+                <div class="combo-result" id="comboResult">
+                    选择两个游戏机制来分析它们的组合效果
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Game data array with 35 comprehensive game analyses
+        const gamesData = [
+            {
+                id: 1,
+                name: "塞尔达传说：旷野之息",
+                category: "adventure",
+                popularity: 95,
+                complexity: 85,
+                description: "开放世界冒险游戏的巅峰之作，以其无缝探索和物理引擎驱动的解谜系统著称。",
+                mechanics: ["开放世界", "物理引擎", "环境互动", "武器耐久", "烹饪系统"],
+                analysis: {
+                    core: "基于物理的交互系统让玩家能够创造性地解决问题",
+                    progression: "非线性进度系统，玩家可以自由探索和挑战",
+                    innovation: "将传统解谜与开放世界探索完美结合"
+                }
+            },
+            {
+                id: 2,
+                name: "黑暗之魂3",
+                category: "action",
+                popularity: 90,
+                complexity: 90,
+                description: "高难度动作RPG，以其精准的战斗系统和丰富的装备build系统闻名。",
+                mechanics: ["精准战斗", "死亡惩罚", "篝火系统", "装备build", "多人入侵"],
+                analysis: {
+                    core: "高风险高回报的战斗机制创造紧张刺激的游戏体验",
+                    progression: "通过死亡学习机制，玩家在不断失败中成长",
+                    innovation: "将多人元素无缝融入单人游戏体验"
+                }
+            },
+            {
+                id: 3,
+                name: "文明6",
+                category: "strategy",
+                popularity: 88,
+                complexity: 95,
+                description: "4X策略游戏的经典之作，玩家需要从石器时代发展到信息时代。",
+                mechanics: ["科技树", "文化胜利", "外交系统", "城市建设", "单位升级"],
+                analysis: {
+                    core: "多维度胜利条件让玩家可以采取不同策略路径",
+                    progression: "科技和文化双轨发展系统",
+                    innovation: "区域规划系统增加了城市建设深度"
+                }
+            },
+            {
+                id: 4,
+                name: "巫师3：狂猎",
+                category: "rpg",
+                popularity: 92,
+                complexity: 80,
+                description: "剧情驱动的开放世界RPG，以其丰富的支线任务和道德选择系统著称。",
+                mechanics: ["剧情选择", "炼金系统", "法印战斗", "怪物狩猎", "关系系统"],
+                analysis: {
+                    core: "选择与后果机制让玩家的决定具有真实影响力",
+                    progression: "通过任务和探索自然推进的主线剧情",
+                    innovation: "将小故事融入大世界的叙事技巧"
+                }
+            },
+            {
+                id: 5,
+                name: "星露谷物语",
+                category: "simulation",
+                popularity: 85,
+                complexity: 70,
+                description: "农场模拟RPG，玩家可以耕种、养殖、采矿并与村民建立关系。",
+                mechanics: ["季节系统", "关系养成", "技能升级", "资源管理", "节日活动"],
+                analysis: {
+                    core: "放松的节奏与深度的系统设计完美平衡",
+                    progression: "多线程发展路径让玩家自由选择游戏方式",
+                    innovation: "将传统农场模拟与RPG元素创新结合"
+                }
+            },
+            {
+                id: 6,
+                name: "守望先锋",
+                category: "action",
+                popularity: 87,
+                complexity: 75,
+                description: "团队为基础的英雄射击游戏，强调角色配合和地图控制。",
+                mechanics: ["英雄技能", "终极技能", "目标攻防", "团队配合", "地图机制"],
+                analysis: {
+                    core: "角色互补设计鼓励团队合作而非个人表现",
+                    progression: "通过游戏内表现快速积累终极技能",
+                    innovation: "将MOBA元素融入第一人称射击游戏"
+                }
+            },
+            {
+                id: 7,
+                name: "我的世界",
+                category: "adventure",
+                popularity: 98,
+                complexity: 60,
+                description: "沙盒建造游戏，玩家可以在无限世界中探索、建造和生存。",
+                mechanics: ["方块建造", "生存模式", "红石电路", "生物群落", "合成系统"],
+                analysis: {
+                    core: "无限创造可能性与简单直观的操作界面",
+                    progression: "从生存到创造的平滑过渡路径",
+                    innovation: "将编程思维可视化通过红石系统实现"
+                }
+            },
+            {
+                id: 8,
+                name: "英雄联盟",
+                category: "strategy",
+                popularity: 96,
+                complexity: 88,
+                description: "5v5多人在线竞技游戏，玩家控制独特英雄进行团队战斗。",
+                mechanics: ["技能组合", "装备购买", "地图目标", "团队策略", "经济管理"],
+                analysis: {
+                    core: "基于技能shot和位置判断的高技能上限设计",
+                    progression: "通过补刀和击杀积累经济优势",
+                    innovation: "将RTS的微观操作与团队战略结合"
+                }
+            },
+            {
+                id: 9,
+                name: "只狼：影逝二度",
+                category: "action",
+                popularity: 89,
+                complexity: 92,
+                description: "忍者题材动作游戏，强调招架和时机把握的高难度战斗系统。",
+                mechanics: ["招架系统", "忍杀", "义手工具", "复活机制", "潜行暗杀"],
+                analysis: {
+                    core: "攻防转换的节奏感创造独特的战斗体验",
+                    progression: "通过死亡学习boss攻击模式",
+                    innovation: "将节奏游戏元素融入动作战斗"
+                }
+            },
+            {
+                id: 10,
+                name: "动物森友会",
+                category: "simulation",
+                popularity: 84,
+                complexity: 55,
+                description: "生活模拟游戏，玩家在无人岛上建设家园并与动物居民互动。",
+                mechanics: ["实时时钟", "季节活动", "家居装饰", "社交互动", "收集系统"],
+                analysis: {
+                    core: "放松的日常节奏与真实时间同步",
+                    progression: "通过日常活动缓慢但稳定的成长",
+                    innovation: "将社交网络概念融入单机游戏体验"
+                }
+            },
+            // 继续添加更多游戏...
+            {
+                id: 11,
+                name: "艾尔登法环",
+                category: "rpg",
+                popularity: 94,
+                complexity: 92,
+                description: "开放世界魂类游戏，结合了高难度战斗与自由探索。",
+                mechanics: ["开放世界", "魂类战斗", "骨灰召唤", "坐骑系统", "地下城探索"],
+                analysis: {
+                    core: "将线性魂类体验扩展到开放世界规模",
+                    progression: "多路径进度系统允许玩家绕过困难内容",
+                    innovation: "将传统地牢设计与开放世界无缝连接"
+                }
+            },
+            {
+                id: 12,
+                name: "博德之门3",
+                category: "rpg",
+                popularity: 93,
+                complexity: 95,
+                description: "基于D&D规则的CRPG，以其深度的角色定制和战术战斗系统著称。",
+                mechanics: ["回合制战斗", "角色创建", "对话选择", "环境互动", "团队管理"],
+                analysis: {
+                    core: "将桌面RPG的深度与电子游戏的便利性结合",
+                    progression: "通过对话和选择塑造角色成长路径",
+                    innovation: "将垂直空间和环境因素融入战术战斗"
+                }
+            },
+            {
+                id: 13,
+                name: "空洞骑士",
+                category: "action",
+                popularity: 86,
+                complexity: 82,
+                description: "2D类银河战士恶魔城游戏，以其精美的艺术风格和精准的平台动作著称。",
+                mechanics: ["地图探索", "能力解锁", "魂系统", "boss战斗", "隐藏区域"],
+                analysis: {
+                    core: "通过能力解锁逐步开放的非线性地图设计",
+                    progression: "死亡惩罚与货币回收的风险管理",
+                    innovation: "将Metroidvania的探索感与魂类难度结合"
+                }
+            },
+            {
+                id: 14,
+                name: "杀戮尖塔",
+                category: "strategy",
+                popularity: 83,
+                complexity: 78,
+                description: "卡牌构筑类roguelike游戏，玩家在爬塔过程中构建卡组。",
+                mechanics: ["卡牌构筑", "路径选择", "遗物系统", "敌人意图", "资源管理"],
+                analysis: {
+                    core: "随机性与策略深度的完美平衡",
+                    progression: "通过失败学习优化卡组构建策略",
+                    innovation: "将DBG与roguelike机制创新结合"
+                }
+            },
+            {
+                id: 15,
+                name: "蔚蓝",
+                category: "action",
+                popularity: 81,
+                complexity: 85,
+                description: "平台跳跃游戏，以其精确的控制和富有挑战性的关卡设计闻名。",
+                mechanics: ["空中冲刺", "爬墙", "关卡速通", "辅助模式", "草莓收集"],
+                analysis: {
+                    core: "精确控制与富有挑战性的关卡设计",
+                    progression: "通过死亡快速重试的学习曲线",
+                    innovation: "将心理健康主题融入平台游戏机制"
+                }
+            },
+            {
+                id: 16,
+                name: "哈迪斯",
+                category: "action",
+                popularity: 88,
+                complexity: 80,
+                description: "roguelike动作游戏，结合了希腊神话叙事与快节奏战斗。",
+                mechanics: ["武器变体", "神力祝福", "房间选择", "关系系统", "永久升级"],
+                analysis: {
+                    core: "将roguelike的重复游玩与叙事推进结合",
+                    progression: "死亡不是失败而是故事推进的机会",
+                    innovation: "将角色关系发展融入roguelike循环"
+                }
+            },
+            {
+                id: 17,
+                name: "星际争霸2",
+                category: "strategy",
+                popularity: 85,
+                complexity: 96,
+                description: "实时战略游戏，以其高APM要求和精准的平衡性著称。",
+                mechanics: ["资源采集", "单位生产", "科技升级", "地图控制", "微操宏操"],
+                analysis: {
+                    core: "经济管理与军事操作的实时平衡",
+                    progression: "通过APM训练和策略学习提高技能",
+                    innovation: "将RTS的复杂性推向竞技游戏巅峰"
+                }
+            },
+            {
+                id: 18,
+                name: "传送门2",
+                category: "puzzle",
+                popularity: 87,
+                complexity: 75,
+                description: "第一人称解谜游戏，玩家使用传送门枪解决物理谜题。",
+                mechanics: ["传送门物理", "凝胶系统", "合作解谜", "环境叙事", "时间旅行"],
+                analysis: {
+                    core: "基于物理的空间思维谜题设计",
+                    progression: "逐步引入新机制的教学曲线",
+                    innovation: "将合作解谜与单人叙事完美结合"
+                }
+            },
+            {
+                id: 19,
+                name: "荒野大镖客：救赎2",
+                category: "adventure",
+                popularity: 91,
+                complexity: 83,
+                description: "西部题材开放世界游戏，注重细节模拟和沉浸式体验。",
+                mechanics: ["荣誉系统", "生存模拟", "关系互动", "狩猎系统", "营地管理"],
+                analysis: {
+                    core: "将电影化叙事与开放世界自由探索结合",
+                    progression: "通过荣誉值影响故事分支和NPC互动",
+                    innovation: "将生活模拟细节融入动作冒险游戏"
+                }
+            },
+            {
+                id: 20,
+                name: "怪物猎人：世界",
+                category: "action",
+                popularity: 86,
+                complexity: 87,
+                description: "合作狩猎动作游戏，玩家团队合作讨伐巨大怪物。",
+                mechanics: ["武器精通", "怪物生态", "部位破坏", "装备锻造", "团队配合"],
+                analysis: {
+                    core: "基于怪物行为模式的学习与适应",
+                    progression: "通过材料收集逐步强化装备",
+                    innovation: "将MMO的团队合作融入动作游戏"
+                }
+            },
+            // 继续添加直到35个游戏...
+            {
+                id: 21,
+                name: "最终幻想14",
+                category: "rpg",
+                popularity: 89,
+                complexity: 88,
+                description: "MMORPG，以其丰富的故事内容和精密的团队副本设计著称。",
+                mechanics: ["职业系统", "副本机制", "生活技能", "住房系统", "剧情任务"],
+                analysis: {
+                    core: "将单人RPG叙事深度与MMO社交性结合",
+                    progression: "通过主线剧情引导玩家熟悉游戏系统",
+                    innovation: "将MMO从刷怪游戏转型为故事体验"
+                }
+            },
+            {
+                id: 22,
+                name: " apex英雄",
+                category: "action",
+                popularity: 84,
+                complexity: 79,
+                description: "英雄大逃杀游戏，强调团队配合和角色技能运用。",
+                mechanics: ["英雄技能", "滑铲移动", " ping系统", "复活机制", "护甲系统"],
+                analysis: {
+                    core: "将英雄技能与大逃杀的自由度结合",
+                    progression: "通过ping系统降低团队沟通门槛",
+                    innovation: "将MOBA的英雄概念融入大逃杀类型"
+                }
+            },
+            {
+                id: 23,
+                name: "精灵宝可梦：剑/盾",
+                category: "rpg",
+                popularity: 82,
+                complexity: 70,
+                description: "回合制RPG，玩家收集、训练宝可梦并进行对战。",
+                mechanics: ["属性相克", "特性系统", "极巨化", "孵蛋系统", "对战塔"],
+                analysis: {
+                    core: "简单易学的表面系统与深度的对战策略",
+                    progression: "通过道馆挑战线性推进的冒险旅程",
+                    innovation: "将收集养成与策略对战完美平衡"
+                }
+            },
+            {
+                id: 24,
+                name: "极限竞速：地平线5",
+                category: "sports",
+                popularity: 83,
+                complexity: 72,
+                description: "开放世界赛车游戏，提供丰富的车辆定制和赛事活动。",
+                mechanics: ["车辆调校", "季节变化", "特技赛", "涂装设计", "多人赛事"],
+                analysis: {
+                    core: "将拟真驾驶与街机爽快感巧妙平衡",
+                    progression: "通过赛事和探索解锁新内容",
+                    innovation: "将实时季节变化融入赛车游戏"
+                }
+            },
+            {
+                id: 25,
+                name: "双人成行",
+                category: "adventure",
+                popularity: 88,
+                complexity: 65,
+                description: "合作解谜游戏，两名玩家必须配合才能完成关卡。",
+                mechanics: ["分屏合作", "角色能力", "环境互动", "视角切换", "情感叙事"],
+                analysis: {
+                    core: "将合作游戏机制与情感叙事深度结合",
+                    progression: "通过不断变化的机制保持新鲜感",
+                    innovation: "将婚姻咨询主题融入游戏设计"
+                }
+            },
+            {
+                id: 26,
+                name: "死亡细胞",
+                category: "action",
+                popularity: 83,
+                complexity: 80,
+                description: "rogue-lite动作平台游戏，结合了快速战斗和永久升级。",
+                mechanics: ["武器变异", "细胞收集", "地图探索", "boss速杀", "难度解锁"],
+                analysis: {
+                    core: "将魂类战斗的精准与roguelike的重玩性结合",
+                    progression: "通过细胞投资解锁永久能力",
+                    innovation: "将Metroidvania的探索感融入roguelike结构"
+                }
+            },
+            {
+                id: 27,
+                name: "以撒的结合",
+                category: "action",
+                popularity: 81,
+                complexity: 85,
+                description: "roguelike弹幕射击游戏，以其丰富的道具组合和黑暗主题著称。",
+                mechanics: ["道具组合", "房间清理", "boss战斗", "解锁内容", "随机生成"],
+                analysis: {
+                    core: "指数级增长的道具组合可能性",
+                    progression: "通过死亡解锁新角色和物品",
+                    innovation: "将宗教象征主义融入游戏机制设计"
+                }
+            },
+            {
+                id: 28,
+                name: "俄罗斯方块效应",
+                category: "puzzle",
+                popularity: 79,
+                complexity: 68,
+                description: "音乐节奏俄罗斯方块游戏，结合了视觉听觉的沉浸体验。",
+                mechanics: ["方块旋转", "连消奖励", "节奏同步", "视觉反馈", "难度曲线"],
+                analysis: {
+                    core: "将经典玩法与感官沉浸体验结合",
+                    progression: "通过音乐节奏引导玩家进入心流状态",
+                    innovation: "将音游的节奏感融入益智游戏"
+                }
+            },
+            {
+                id: 29,
+                name: "健身环大冒险",
+                category: "sports",
+                popularity: 80,
+                complexity: 60,
+                description: "体感健身游戏，将运动动作融入RPG冒险中。",
+                mechanics: ["动作识别", "心率监测", "进度追踪", "健身计划", "游戏化激励"],
+                analysis: {
+                    core: "将枯燥的健身运动转化为有趣的游戏体验",
+                    progression: "通过实际运动量解锁游戏内容",
+                    innovation: "将健身器材与游戏控制器完美结合"
+                }
+            },
+            {
+                id: 30,
+                name: "Among Us",
+                category: "strategy",
+                popularity: 85,
+                complexity: 55,
+                description: "社交推理游戏，船员需要找出伪装者，而伪装者要 sabotage 任务。",
+                mechanics: ["任务完成", "紧急会议", "投票系统", " sabotage", "角色隐藏"],
+                analysis: {
+                    core: "将社交互动与简单任务机制结合",
+                    progression: "通过对话和观察推理找出伪装者",
+                    innovation: "将派对游戏的精简与深度社交推理结合"
+                }
+            },
+            {
+                id: 31,
+                name: "糖豆人",
+                category: "sports",
+                popularity: 82,
+                complexity: 50,
+                description: "大乱斗竞技游戏，60名玩家在各种障碍赛中竞争到最后。",
+                mechanics: ["物理碰撞", "障碍赛跑", "淘汰机制", "团队模式", "服装收集"],
+                analysis: {
+                    core: "将派对游戏的欢乐与竞技游戏的紧张感结合",
+                    progression: "通过失败快速重试的低挫折设计",
+                    innovation: "将电视游戏节目形式数字化"
+                }
+            },
+            {
+                id: 32,
+                name: "原神",
+                category: "rpg",
+                popularity: 90,
+                complexity: 78,
+                description: "开放世界动作RPG，结合了元素反应系统和gacha抽卡机制。",
+                mechanics: ["元素反应", "角色切换", "世界探索", "抽卡系统", "树脂限制"],
+                analysis: {
+                    core: "将动作战斗与元素策略深度结合",
+                    progression: "通过每日任务和活动维持玩家参与度",
+                    innovation: "将手机游戏的运营模式与主机游戏品质结合"
+                }
+            },
+            {
+                id: 33,
+                name: "命运2",
+                category: "action",
+                popularity: 84,
+                complexity: 82,
+                description: "科幻射击MMO，结合了精准射击与RPG装备系统。",
+                mechanics: ["职业技能", "装备perk", "raid副本", "赛季内容", "PVP平衡"],
+                analysis: {
+                    core: "将FPS的射击手感与MMO的装备深度结合",
+                    progression: "通过周常活动和赛季通行证维持内容更新",
+                    innovation: "将服务型游戏模式与核心射击体验结合"
+                }
+            },
+            {
+                id: 34,
+                name: "无人深空",
+                category: "adventure",
+                popularity: 81,
+                complexity: 75,
+                description: "太空探索游戏，玩家可以在程序生成的宇宙中自由探索。",
+                mechanics: ["程序生成", "基地建设", "飞船升级", "多人生存", "故事任务"],
+                analysis: {
+                    core: "将无限探索的可能性与有意义的进度系统结合",
+                    progression: "通过持续更新不断扩展游戏内容",
+                    innovation: "将No Man's Sky从争议作品转变为服务型游戏典范"
+                }
+            },
+            {
+                id: 35,
+                name: "Stray",
+                category: "adventure",
+                popularity: 83,
+                complexity: 58,
+                description: "猫咪冒险游戏，玩家扮演一只猫在赛博朋克城市中探索。",
+                mechanics: ["猫咪行为", "环境互动", "解谜元素", "叙事推进", "隐藏收集"],
+                analysis: {
+                    core: "将动物模拟与环境叙事巧妙结合",
+                    progression: "通过猫咪的视角逐步揭示世界观",
+                    innovation: "将宠物模拟器提升为有深度的叙事体验"
+                }
+            }
+        ];
+
+        // Initialize the application
+        let currentCategory = 'all';
+        let currentFilter = 'all';
+        let currentSort = 'name';
+        let searchQuery = '';
+
+        function initializeApp() {
+            renderGameGrid();
+            setupEventListeners();
+            populateComboTool();
+        }
+
+        function renderGameGrid() {
+            const gameGrid = document.getElementById('gameGrid');
+            const filteredGames = filterAndSortGames();
+
+            gameGrid.innerHTML = filteredGames.map(game => `
+                <div class="game-card" onclick="showGameDetails(${game.id})">
+                    <h3>${game.name}</h3>
+                    <span class="category">${getCategoryName(game.category)}</span>
+                    <p class="description">${game.description}</p>
+                    <div class="mechanics-tags">
+                        ${game.mechanics.map(mechanic => `<span class="mechanic-tag">${mechanic}</span>`).join('')}
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-secondary);">
+                        热度: ${game.popularity}% | 复杂度: ${game.complexity}%
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterAndSortGames() {
+            let filtered = gamesData.filter(game => {
+                const matchesCategory = currentCategory === 'all' || game.category === currentCategory;
+                const matchesSearch = game.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    game.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    game.mechanics.some(m => m.toLowerCase().includes(searchQuery.toLowerCase()));
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort games
+            filtered.sort((a, b) => {
+                switch(currentSort) {
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'popularity':
+                        return b.popularity - a.popularity;
+                    case 'complexity':
+                        return b.complexity - a.complexity;
+                    default:
+                        return a.id - b.id;
+                }
+            });
+
+            return filtered;
+        }
+
+        function showGameDetails(gameId) {
+            const game = gamesData.find(g => g.id === gameId);
+            if (!game) return;
+
+            const detailsPanel = document.getElementById('gameDetails');
+            detailsPanel.innerHTML = `
+                <h2>${game.name}</h2>
+                <div class="detail-section">
+                    <h4>🎯 核心机制分析</h4>
+                    <p>${game.analysis.core}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>📈 进度系统设计</h4>
+                    <p>${game.analysis.progression}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>💡 创新亮点</h4>
+                    <p>${game.analysis.innovation}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>🔧 具体游戏机制</h4>
+                    <div class="mechanics-tags">
+                        ${game.mechanics.map(mechanic => `<span class="mechanic-tag">${mechanic}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h4>📊 游戏数据</h4>
+                    <p>分类: ${getCategoryName(game.category)} | 热度: ${game.popularity}% | 复杂度: ${game.complexity}%</p>
+                </div>
+            `;
+            detailsPanel.classList.add('active');
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'rpg': '角色扮演',
+                'strategy': '策略游戏',
+                'action': '动作游戏',
+                'adventure': '冒险游戏',
+                'simulation': '模拟经营',
+                'sports': '体育竞技',
+                'puzzle': '解谜游戏'
+            };
+            return categories[category] || category;
+        }
+
+        function setupEventListeners() {
+            // Category filtering
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    currentCategory = item.dataset.category;
+                    renderGameGrid();
+                });
+            });
+
+            // Mechanism filtering
+            document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderGameGrid();
+                });
+            });
+
+            // Sorting
+            document.querySelectorAll('.filter-btn[data-sort]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn[data-sort]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentSort = btn.dataset.sort;
+                    renderGameGrid();
+                });
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderGameGrid();
+            });
+        }
+
+        function populateComboTool() {
+            const mechanic1 = document.getElementById('mechanic1');
+            const mechanic2 = document.getElementById('mechanic2');
+
+            // Get all unique mechanics from games
+            const allMechanics = [...new Set(gamesData.flatMap(game => game.mechanics))];
+
+            allMechanics.forEach(mechanic => {
+                mechanic1.innerHTML += `<option value="${mechanic}">${mechanic}</option>`;
+                mechanic2.innerHTML += `<option value="${mechanic}">${mechanic}</option>`;
+            });
+        }
+
+        function analyzeCombo() {
+            const mechanic1 = document.getElementById('mechanic1').value;
+            const mechanic2 = document.getElementById('mechanic2').value;
+            const result = document.getElementById('comboResult');
+
+            if (!mechanic1 || !mechanic2) {
+                result.innerHTML = '请选择两个不同的游戏机制进行分析';
+                return;
+            }
+
+            if (mechanic1 === mechanic2) {
+                result.innerHTML = '请选择两个不同的机制进行组合分析';
+                return;
+            }
+
+            // Find games that use both mechanics
+            const gamesWithBoth = gamesData.filter(game =>
+                game.mechanics.includes(mechanic1) && game.mechanics.includes(mechanic2)
+            );
+
+            if (gamesWithBoth.length > 0) {
+                result.innerHTML = `
+                    <strong>🎯 机制组合分析: ${mechanic1} + ${mechanic2}</strong><br><br>
+                    <strong>成功案例:</strong><br>
+                    ${gamesWithBoth.map(game => `• ${game.name}`).join('<br>')}<br><br>
+                    <strong>组合效果:</strong><br>
+                    这两个机制在以上游戏中产生了良好的协同效应，通常表现为：<br>
+                    • 增强了游戏的策略深度<br>
+                    • 提供了更多的玩家选择空间<br>
+                    • 创造了独特的游戏体验
+                `;
+            } else {
+                result.innerHTML = `
+                    <strong>🔍 创新机会: ${mechanic1} + ${mechanic2}</strong><br><br>
+                    目前没有游戏同时使用这两个机制，这可能是一个创新的组合机会！<br><br>
+                    <strong>潜在效果预测:</strong><br>
+                    • 可能创造出全新的游戏体验<br>
+                    • 需要仔细平衡两个机制的交互<br>
+                    • 值得在原型阶段进行测试验证
+                `;
+            }
+        }
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
